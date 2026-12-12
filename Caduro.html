@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Caduro</title>
+
+  <meta name="application-name" content="Caduro" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Caduro" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d2623" />
+  <link id="dynamicManifest" rel="manifest" />
+  <link id="appleIcon" rel="apple-touch-icon" />
+
+  <style>
+    :root {
+      --bg-deep: #071917;
+      --bg-panel: #0d2623;
+      --bg-input: #081d1a;
+      --border: #1b433e;
+      --text: #e6f4f1;
+      --muted: #98b8b2;
+      --orange: #ff6b1a;
+      --orange-soft: rgba(255, 107, 26, 0.14);
+      --ok: #2ec4b6;
+      --err: #ff595e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0f302c 0%, var(--bg-deep) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 44px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .logo-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .logo-card:hover {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 1px rgba(255, 107, 26, 0.25);
+    }
+    .logo-card:active {
+      transform: scale(0.985);
+    }
+    .logo-card svg {
+      width: 240px;
+      height: 96px;
+      display: block;
+      overflow: visible;
+    }
+    .logo-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 6px; }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+    }
+    textarea { min-height: 130px; resize: vertical; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      background: var(--bg-input);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active {
+      background: var(--orange-soft);
+      color: var(--orange);
+      border-color: var(--orange);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .drop {
+      border: 2px dashed var(--border);
+      background: var(--bg-input);
+      border-radius: 10px;
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .drop:hover { border-color: var(--orange); }
+    .drop strong { color: var(--orange); }
+    .btns { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+    .run {
+      background: var(--orange);
+      color: #071917;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sec {
+      background: transparent;
+      color: var(--orange);
+      border: 1px solid var(--orange);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    .status { font-size: 0.85rem; color: var(--muted); }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 120px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="logoBtn" class="logo-card" title="Open Caduro workspace">
+      <svg width="240" height="96" viewBox="0 0 240 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Caduro logo">
+        <rect x="2" y="2" width="236" height="92" rx="14" fill="#0d2623" stroke="#1b433e" stroke-width="2" />
+        <text x="120" y="54" text-anchor="middle" fill="#ff6b1a" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" letter-spacing="1">Caduro</text>
+        <path d="M 48 69 Q 84 61 120 70 T 192 66" fill="none" stroke="#ff6b1a" stroke-width="4" stroke-linecap="round" />
+      </svg>
+      <span class="logo-hint">Tap logo to open workspace</span>
+    </div>
+
+    <div id="workspaceBox" class="box">
+      <div class="row">
+        <div>
+          <label for="apiKey">Gemini API Key (Optional for Local Demo)</label>
+          <input type="password" id="apiKey" placeholder="Leave empty for Local Demo or paste AIza..." />
+        </div>
+        <div>
+          <label for="aiEngine">Execution Engine</label>
+          <select id="aiEngine">
+            <option value="local-demo" selected>Local JS Demo Engine (No API Key Needed)</option>
+            <option value="gemini-4-hydrogen">Gemini API (gemini-4-hydrogen)</option>
+            <option value="gemini-4-carbon">Gemini API (gemini-4-carbon)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="tabs">
+        <button type="button" class="tab active" data-p="pdfP">PDF</button>
+        <button type="button" class="tab" data-p="chatP">Group Chat</button>
+      </div>
+
+      <div id="pdfP" class="panel active">
+        <div id="drop" class="drop">
+          <p>Tap to choose a <strong>PDF</strong> file</p>
+          <input type="file" id="pdfFile" accept="application/pdf" hidden />
+          <p id="pdfName" style="margin-top:8px;font-size:0.85rem;color:#2ec4b6;">No file chosen (Demo PDF ready if empty)</p>
+        </div>
+      </div>
+
+      <div id="chatP" class="panel">
+        <div class="row">
+          <div>
+            <label for="platform">Messenger</label>
+            <select id="platform">
+              <option value="Telegram" selected>Telegram (Bot)</option>
+              <option value="WhatsApp">WhatsApp (Demo)</option>
+              <option value="Discord">Discord (Demo)</option>
+            </select>
+          </div>
+          <div>
+            <label for="botToken">Telegram Bot Token (Optional)</label>
+            <input type="text" id="botToken" placeholder="123456:ABC..." />
+          </div>
+        </div>
+        <label for="msgs">Messages</label>
+        <textarea id="msgs" placeholder="Paste group messages here or click Sample Chat..."></textarea>
+        <div class="btns"><button type="button" class="sec" id="sampleBtn">Sample Chat</button></div>
+      </div>
+
+      <label for="prompt">Prompt</label>
+      <input type="text" id="prompt" value="Summarize key points and action items clearly." />
+
+      <div class="btns">
+        <button type="button" class="run" id="runBtn">Run</button>
+        <button type="button" class="sec" id="copyBtn">Copy</button>
+        <button type="button" class="sec" id="installBtn" style="display:none;">Install App</button>
+        <span id="st" class="status">Ready (Local Demo)</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <div id="summaryBox" class="summary-box">Summary: Tap Run or tap the Caduro logo to start.</div>
+    </div>
+  </div>
+
+  <script>
+    (function setupPWA() {
+      const caduroIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 240 96"><rect x="2" y="2" width="236" height="92" rx="14" fill="#0d2623" stroke="#1b433e" stroke-width="2"/><text x="120" y="54" text-anchor="middle" fill="#ff6b1a" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" letter-spacing="1">Caduro</text><path d="M 48 69 Q 84 61 120 70 T 192 66" fill="none" stroke="#ff6b1a" stroke-width="4" stroke-linecap="round"/></svg>`;
+      const svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(caduroIconSvg);
+
+      let iconUrl = svgDataUrl;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#0d2623";
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.strokeStyle = "#1b433e";
+          ctx.lineWidth = 10;
+          ctx.strokeRect(12, 12, 488, 488);
+
+          ctx.fillStyle = "#ff6b1a";
+          ctx.font = "bold 96px Georgia, 'Times New Roman', serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("Caduro", 256, 235);
+
+          ctx.strokeStyle = "#ff6b1a";
+          ctx.lineWidth = 10;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(116, 305);
+          ctx.quadraticCurveTo(186, 282, 256, 308);
+          ctx.quadraticCurveTo(326, 334, 396, 298);
+          ctx.stroke();
+
+          iconUrl = canvas.toDataURL("image/png");
+        }
+      } catch (_) {}
+
+      const appleIcon = document.getElementById("appleIcon");
+      if (appleIcon) appleIcon.href = iconUrl;
+
+      const manifestObj = {
+        name: "Caduro",
+        short_name: "Caduro",
+        start_url: ".",
+        scope: ".",
+        display: "standalone",
+        background_color: "#071917",
+        theme_color: "#0d2623",
+        icons: [
+          {
+            src: iconUrl,
+            sizes: "512x512",
+            type: iconUrl.startsWith("data:image/png") ? "image/png" : "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.getElementById("dynamicManifest");
+      if (manifestLink) manifestLink.href = manifestUrl;
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        const swCode = `
+          const CACHE_NAME = "caduro-v2";
+          self.addEventListener("install", (event) => {
+            self.skipWaiting();
+            event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(["./"])));
+          });
+          self.addEventListener("activate", (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("fetch", (event) => {
+            if (event.request.method !== "GET") return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.style.display = "inline-block";
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.style.display = "none";
+        });
+      }
+    })();
+
+    let mode = "pdfP", b64 = null, uploadedFileName = "";
+    const st = document.getElementById("st");
+    const summaryBox = document.getElementById("summaryBox");
+    const promptInput = document.getElementById("prompt");
+    const msgsInput = document.getElementById("msgs");
+
+    function setSt(t, c = "") {
+      st.textContent = t;
+      st.className = "status " + c;
+    }
+
+    function asSummary(t) {
+      const s = (t || "").trim();
+      if (!s) return "Summary:";
+      return /^summary\s*:/i.test(s) ? s : "Summary: " + s;
+    }
+
+    function buildLocalDemoSummary() {
+      const userPrompt = (promptInput.value || "Summarize key points and action items clearly.").trim();
+      if (mode === "pdfP") {
+        const docTitle = uploadedFileName || "Hackathon_Brief_Demo.pdf";
+        return [
+          `Source: PDF (${docTitle})`,
+          `Instruction: ${userPrompt}`,
+          "",
+          "Key Points:",
+          "- Core workflow processes structured inputs into concise takeaways in one step.",
+          "- Clean dark-green and orange interface keeps focus on speed and clarity.",
+          "",
+          "Action Items:",
+          "- Verify input flow in the demo recording.",
+          "- Highlight practical use cases for PDFs and team chats."
+        ].join("\n");
+      }
+
+      const platform = document.getElementById("platform").value;
+      const rawMsgs = (msgsInput.value || "").trim();
+      const lines = rawMsgs
+        ? rawMsgs.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+        : [
+            `[${platform}] Ali: Demo at 18:00.`,
+            `[${platform}] Sara: Slides updated.`,
+            `[${platform}] Murad: Testing final flow now.`
+          ];
+
+      const topLines = lines.slice(0, 3).map((l) => `- ${l}`).join("\n");
+      return [
+        `Source: ${platform} Group Chat (${lines.length} message${lines.length === 1 ? "" : "s"})`,
+        `Instruction: ${userPrompt}`,
+        "",
+        "Key Points:",
+        topLines,
+        "",
+        "Action Items:",
+        "- Confirm schedule and final checklist before presenting.",
+        "- Share concise summary with the team."
+      ].join("\n");
+    }
+
+    document.getElementById("logoBtn").addEventListener("click", () => {
+      const workspace = document.getElementById("workspaceBox");
+      workspace.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (mode === "chatP" && !msgsInput.value.trim()) {
+        const p = document.getElementById("platform").value;
+        msgsInput.value = `[${p}] Ali: Demo at 18:00.\n[${p}] Sara: Slides updated.`;
+      }
+      promptInput.focus();
+      setSt("Caduro interface opened", "ok");
+    });
+
+    document.querySelectorAll(".tab").forEach((b) => {
+      b.onclick = () => {
+        mode = b.dataset.p;
+        document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === mode));
+      };
+    });
+
+    const pdfFile = document.getElementById("pdfFile");
+    document.getElementById("drop").onclick = () => pdfFile.click();
+    pdfFile.onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      uploadedFileName = f.name;
+      const r = new FileReader();
+      r.onload = () => {
+        b64 = String(r.result || "").split(",")[1] || null;
+        document.getElementById("pdfName").textContent = b64 ? f.name : "Read error";
+        setSt(b64 ? "PDF ready" : "Read error", b64 ? "ok" : "err");
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("sampleBtn").onclick = () => {
+      const p = document.getElementById("platform").value;
+      msgsInput.value = `[${p}] Ali: Demo at 18:00.\n[${p}] Sara: Slides updated.`;
+      setSt("Sample added", "ok");
+    };
+
+    document.getElementById("runBtn").onclick = async () => {
+      const key = document.getElementById("apiKey").value.trim();
+      const eng = document.getElementById("aiEngine").value;
+
+      if (!key || eng === "local-demo") {
+        setSt("Running local demo...");
+        summaryBox.textContent = "Summary: Generating local demo output...";
+        await new Promise((r) => setTimeout(r, 220));
+        summaryBox.textContent = asSummary(buildLocalDemoSummary());
+        setSt("Done (Local Demo)", "ok");
+        return;
+      }
+
+      const model = eng === "gemini-4-carbon" ? "gemini-4-carbon" : "gemini-4-hydrogen";
+      const parts = [{ text: promptInput.value.trim() || "Summarize." }];
+
+      if (mode === "pdfP") {
+        if (!b64) return setSt("Choose a PDF first", "err");
+        parts.push({ inline_data: { mime_type: "application/pdf", data: b64 } });
+      } else {
+        const m = msgsInput.value.trim();
+        if (!m) return setSt("Enter messages first", "err");
+        parts.push({ text: document.getElementById("platform").value + ":\n" + m });
+      }
+
+      setSt("Running...");
+      summaryBox.textContent = "Summary: Loading...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({ contents: [{ role: "user", parts }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || res.status);
+        const out = (data?.candidates?.[0]?.content?.parts || []).map((x) => x.text || "").join("\n");
+        summaryBox.textContent = asSummary(out);
+        setSt("Done", "ok");
+      } catch (e) {
+        summaryBox.textContent = asSummary("Error: " + e.message + "\n\nFallback Local Demo:\n" + buildLocalDemoSummary());
+        setSt("API error (Demo shown)", "err");
+      }
+    };
+
+    document.getElementById("copyBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(summaryBox.textContent);
+        setSt("Copied", "ok");
+      } catch {
+        setSt("Copy failed", "err");
+      }
+    };
+  </script>
+</body>
+</html>
