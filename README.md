@@ -13,5 +13,5 @@ Caduro AI is an initial proof-of-concept demonstrating the core workflow and log
 - Integrate live LLM/AI APIs for dynamic responses.
 - Add bot integrations and expand automation capabilities.
 - Improve the user interface and add persistent data storage.
-# caduro-ai
+
 
